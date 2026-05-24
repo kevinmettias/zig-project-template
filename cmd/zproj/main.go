@@ -161,7 +161,7 @@ func NewModule(path string) Module {
 	return Module{
 		Name:       name,
 		Path:       path,
-		ImportName: strings.ReplaceAll(path, "/", "_"),
+		ImportName: ToIdentifier(path),
 		TypeName:   ToPascalCase(name),
 	}
 }
@@ -271,6 +271,19 @@ func ToPascalCase(text string) string {
 		}
 	}
 	return builder.String()
+}
+
+func ToIdentifier(text string) string {
+	re := regexp.MustCompile(`[^a-zA-Z0-9]+`)
+	text = re.ReplaceAllString(strings.ToLower(text), "_")
+	text = strings.Trim(text, "_")
+	if text == "" {
+		return "module"
+	}
+	if text[0] >= '0' && text[0] <= '9' {
+		return "module_" + text
+	}
+	return text
 }
 
 const EditorConfigTemplate = `root = true

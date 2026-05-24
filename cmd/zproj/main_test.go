@@ -19,6 +19,13 @@ func TestToPath(t *testing.T) {
 	}
 }
 
+func TestToIdentifier(t *testing.T) {
+	got := ToIdentifier("core/command-dispatch")
+	if got != "core_command_dispatch" {
+		t.Fatalf("ToIdentifier returned %q", got)
+	}
+}
+
 func TestSplitModules(t *testing.T) {
 	got := SplitModules("core/frame, core/pcap,core/frame,tap")
 	var names []string
