@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build zproj
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Set up Zig
+        uses: mlugg/setup-zig@v2
+
+      - name: Format check
+        run: test -z "$(gofmt -l cmd)"
+
+      - name: Unit tests
+        run: go test ./...
+
+      - name: Build zproj
+        run: go build ./cmd/zproj
+
+      - name: Smoke generate netlab
+        run: |
+          go run ./cmd/zproj new netlab --kind modular --modules core/frame,core/pcap,tap,tools --executables sniffer,router --out build/smoke
+          cd build/smoke/netlab
+          zig fmt --check .
+          zig build
+          zig build test
